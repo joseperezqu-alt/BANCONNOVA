@@ -1,0 +1,94 @@
+/* css/global.css — estilos compartidos por todas las páginas */
+
+/* ─── Badges de bandera ─────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-pendiente { background-color: #F3F4F6; color: #6B7280; border: 1px solid #E5E7EB; }
+.badge-pago      { background-color: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+.badge-no-pago   { background-color: #374151; color: #F9FAFB; border: 1px solid transparent; }
+.badge-abono     { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+.badge-impuesto  { background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+
+/* ─── Toast de notificación ─────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 9999;
+  pointer-events: none;
+}
+.toast.visible         { opacity: 1; transform: translateY(0); }
+.toast.toast-exito     { background-color: #1F2937; color: #ffffff; }
+.toast.toast-error     { background-color: #DC2626; color: #ffffff; }
+.toast.toast-advertencia { background-color: #D97706; color: #ffffff; }
+
+/* ─── Botones generales ─────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: background-color 0.2s, transform 0.1s;
+}
+.btn:active          { transform: scale(0.98); }
+.btn-primario        { background-color: #1F2937; color: #ffffff; }
+.btn-primario:hover  { background-color: #111827; }
+.btn-secundario      { background-color: #F3F4F6; color: #1F2937; border: 1px solid #E5E7EB; }
+.btn-secundario:hover{ background-color: #E5E7EB; }
+.btn-peligro         { background-color: #DC2626; color: #ffffff; }
+.btn-peligro:hover   { background-color: #B91C1C; }
+.btn-exito           { background-color: #059669; color: #ffffff; }
+.btn-exito:hover     { background-color: #047857; }
+
+/* ─── Inputs de formulario ──────────────────────────────── */
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+.campo-input, .campo-select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #111827;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+.campo-input:focus, .campo-select:focus {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #1F2937;
+}
+.campo-input::placeholder { color: #9CA3AF; }
+.campo-error { font-size: 12px; color: #DC2626; display: none; }
+.campo-error.visible { display: block; }

@@ -1,0 +1,65 @@
+/* deudor.css */
+
+/* Alerta solicitud pendiente */
+.alerta-pendiente {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 20px;
+}
+.alerta-pendiente svg    { width: 24px; height: 24px; color: #D97706; flex-shrink: 0; margin-top: 2px; }
+.alerta-pendiente strong { font-size: 15px; font-weight: 600; color: #92400E; display: block; margin-bottom: 4px; }
+.alerta-pendiente p      { font-size: 13px; color: #92400E; }
+
+/* Resumen del préstamo */
+.resumen-prestamo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+.resumen-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  padding: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.resumen-label { font-size: 11px; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.resumen-valor { font-size: 20px; font-weight: 700; color: #111827; }
+
+/* Formulario de solicitud */
+.form-solicitud { display: flex; flex-direction: column; gap: 20px; }
+
+/* Selector rápido de cuotas */
+.cuotas-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-cuota {
+  padding: 8px 18px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-cuota:hover { border-color: #1F2937; color: #1F2937; }
+.btn-cuota.activo { background-color: #1F2937; color: #fff; border-color: #1F2937; }
+
+/* Preview solicitud */
+.preview-solicitud {
+  background-color: #F0F9FF;
+  border: 1px solid #BAE6FD;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.preview-nota { font-size: 13px; color: #0369A1; line-height: 1.5; }
+.preview-row  { display: flex; justify-content: space-between; font-size: 14px; color: #374151; }
+.preview-row strong { font-weight: 600; color: #0C4A6E; }

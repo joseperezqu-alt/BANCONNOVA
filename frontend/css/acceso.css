@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #F3F4F6;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+
+.acceso-container { width: 100%; max-width: 440px; }
+
+.acceso-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 40px 36px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
+}
+
+.acceso-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.acceso-logo svg  { width: 28px; height: 28px; color: #1F2937; }
+.acceso-logo span { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: #1F2937; }
+
+.acceso-titulo    { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+.acceso-subtitulo { font-size: 14px; color: #6B7280; margin-bottom: 28px; }
+
+/* Tarjeta opción deudor */
+.opcion-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.opcion-card:hover {
+  border-color: #1F2937;
+  box-shadow: 0 0 0 3px rgba(31,41,55,0.08);
+}
+.opcion-icono {
+  width: 44px; height: 44px;
+  background-color: #F3F4F6;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.opcion-icono svg { width: 22px; height: 22px; color: #1F2937; }
+.opcion-info      { flex: 1; }
+.opcion-info h2   { font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 3px; }
+.opcion-info p    { font-size: 13px; color: #6B7280; line-height: 1.4; }
+.opcion-flecha    { width: 18px; height: 18px; color: #9CA3AF; flex-shrink: 0; }
+
+/* Separador */
+.acceso-separador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 20px;
+  color: #9CA3AF;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.acceso-separador::before,
+.acceso-separador::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #E5E7EB;
+}
+
+/* Botón admin */
+.btn-admin-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  background-color: #F9FAFB;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.btn-admin-link:hover { background-color: #F3F4F6; border-color: #D1D5DB; }
+.btn-admin-link svg   { width: 16px; height: 16px; }

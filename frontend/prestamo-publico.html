@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Préstamo - BANCNNOVA</title>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/prestamo-publico.css"/>
+</head>
+<body>
+
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <div class="pub-logo">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+        BANCNNOVA
+      </div>
+      <span class="pub-tag">Vista de préstamo</span>
+    </div>
+  </header>
+
+  <main class="pub-main" id="pub-main">
+    <div style="text-align:center;padding:60px;color:#9CA3AF">Cargando préstamo...</div>
+  </main>
+
+  <footer class="pub-footer">
+    <p>© 2026 BANCNNOVA · Esta es una vista de solo lectura</p>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Obtener el ID del préstamo desde la URL: /prestamo-publico.html?id=5
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      if (!id) {
+        document.getElementById('pub-main').innerHTML =
+          '<div style="text-align:center;padding:60px;color:#EF4444">Enlace inválido. No se encontró el ID del préstamo.</div>';
+        return;
+      }
+
+      try {
+        const cuotas = await fetch(`/api/prestamo/${id}`).then(r => {
+          if (!r.ok) throw new Error();
+          return r.json();
+        });
+
+        if (!cuotas.length) throw new Error();
+
+        const p = cuotas[0];
+        const pagadas    = cuotas.filter(c => c.bandera === 'PAGO').length;
+        const totalPagado = cuotas.reduce((s, c) => s + parseFloat(c.total_pagado), 0);
+
+        document.getElementById('pub-main').innerHTML = `
+          <div class="pub-card">
+
+            <div class="pub-deudor">
+              <div class="pub-avatar">${p.nombres.charAt(0)}${p.apellidos.charAt(0)}</div>
+              <div>
+                <h1 class="pub-nombre">${p.nombres} ${p.apellidos}</h1>
+                <span class="badge badge-${p.estado === 'ACTIVO' ? 'abono' : 'pendiente'}">${p.estado}</span>
+              </div>
+            </div>
+
+            <div class="pub-resumen">
+              <div class="pub-resumen-item">
+                <span>Monto prestado</span>
+                <strong>${formatCOP(p.monto_prestado)}</strong>
+              </div>
+              <div class="pub-resumen-item">
+                <span>Total a pagar</span>
+                <strong>${formatCOP(p.monto_total)}</strong>
+              </div>
+              <div class="pub-resumen-item">
+                <span>Valor por cuota</span>
+                <strong>${formatCOP(p.valor_cuota)}</strong>
+              </div>
+              <div class="pub-resumen-item">
+                <span>Cuotas pagadas</span>
+                <strong>${pagadas} / ${p.total_cuotas}</strong>
+              </div>
+              <div class="pub-resumen-item">
+                <span>Total pagado</span>
+                <strong>${formatCOP(totalPagado)}</strong>
+              </div>
+              <div class="pub-resumen-item">
+                <span>Fecha fin estimada</span>
+                <strong>${formatFecha(p.fecha_fin_esperada)}</strong>
+              </div>
+            </div>
+
+            <h2 class="pub-subtitulo">Detalle de cuotas</h2>
+            <div class="pub-tabla-wrapper">
+              <table class="pub-tabla">
+                <thead>
+                  <tr>
+                    <th>Cuota</th>
+                    <th>Fecha esperada</th>
+                    <th>Valor</th>
+                    <th>Pagado</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${cuotas.map(c => `
+                    <tr>
+                      <td>${c.numero_cuota} / ${p.total_cuotas}</td>
+                      <td>${formatFecha(c.fecha_esperada)}</td>
+                      <td>${formatCOP(c.valor_esperado)}</td>
+                      <td>${formatCOP(c.total_pagado)}</td>
+                      <td>${badgeHtml(c.bandera)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('pub-main').innerHTML =
+          '<div style="text-align:center;padding:60px;color:#EF4444">Préstamo no encontrado.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

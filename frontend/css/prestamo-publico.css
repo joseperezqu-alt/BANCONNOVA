@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #F3F4F6;
+  color: #1F2937;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.pub-header { background-color: #0B1221; padding: 16px 0; }
+.pub-header-inner {
+  max-width: 760px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pub-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.05em;
+}
+.pub-logo svg { width: 22px; height: 22px; }
+.pub-tag { font-size: 12px; color: #6B7280; }
+
+/* Main */
+.pub-main { flex: 1; max-width: 760px; margin: 32px auto; padding: 0 24px; width: 100%; }
+
+/* Card */
+.pub-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Deudor */
+.pub-deudor { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.pub-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background-color: #1F2937;
+  color: #fff;
+  font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.pub-nombre { font-size: 20px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+
+/* Resumen */
+.pub-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 20px;
+  background-color: #F9FAFB;
+  border-radius: 12px;
+  border: 1px solid #F3F4F6;
+}
+.pub-resumen-item { display: flex; flex-direction: column; gap: 4px; }
+.pub-resumen-item span   { font-size: 11px; color: #9CA3AF; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.pub-resumen-item strong { font-size: 16px; font-weight: 700; color: #111827; }
+
+.pub-subtitulo { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 14px; }
+
+/* Tabla */
+.pub-tabla-wrapper { overflow-x: auto; }
+.pub-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pub-tabla thead th {
+  padding: 10px 12px; text-align: left;
+  font-size: 11px; font-weight: 600; color: #9CA3AF;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 1px solid #F3F4F6;
+}
+.pub-tabla tbody tr { border-bottom: 1px solid #F9FAFB; }
+.pub-tabla tbody tr:last-child { border-bottom: none; }
+.pub-tabla tbody td { padding: 12px 12px; color: #374151; }
+
+/* Footer */
+.pub-footer { text-align: center; padding: 20px; font-size: 12px; color: #9CA3AF; }

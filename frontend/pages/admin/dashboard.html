@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - BANCNNOVA Admin</title>
+  <link rel="stylesheet" href="../../css/global.css"/>
+  <link rel="stylesheet" href="../../css/panel.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">B</div>
+      <span class="sidebar-titulo">BANCNNOVA</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="tabla.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Tabla quincenal
+      </a>
+      <a class="nav-link" href="solicitudes.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Solicitudes
+        <span class="nav-badge" id="badge-solicitudes">0</span>
+      </a>
+      <a class="nav-link activo" href="dashboard.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Dashboard
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="avatar-inicial">A</div>
+        <div>
+          <p class="user-nombre" id="sidebar-nombre">Admin</p>
+          <p class="user-rol">Administrador</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <span class="topbar-titulo">Dashboard Financiero</span>
+      <div class="topbar-acciones">
+        <select class="campo-select" id="select-quincena" onchange="cargarDashboard()" style="width:220px"></select>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Tarjetas KPI -->
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card placeholder">Selecciona una quincena para ver el resumen</div>
+      </div>
+
+      <!-- Desglose por banderas -->
+      <div class="card" id="card-banderas" style="margin-top:20px;display:none">
+        <div class="card-header">
+          <span class="card-titulo">Desglose por estado de cuotas</span>
+        </div>
+        <div class="card-body">
+          <div class="banderas-desglose" id="banderas-desglose"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../../js/app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (obtenerRol() !== 'admin') return window.location.href = '/index.html';
+      const nombre = obtenerNombre();
+      document.getElementById('sidebar-nombre').textContent = nombre;
+      document.getElementById('avatar-inicial').textContent = nombre.charAt(0).toUpperCase();
+      await cargarQuincenas();
+      await contarSolicitudes();
+    });
+
+    async function cargarQuincenas() {
+      try {
+        const qs  = await apiFetch('/quincenas');
+        const sel = document.getElementById('select-quincena');
+        sel.innerHTML = '<option value="">— Seleccionar quincena —</option>';
+        qs.forEach(q => sel.innerHTML += `<option value="${q.id_quincena}">${q.nombre}</option>`);
+      } catch (e) {}
+    }
+
+    async function cargarDashboard() {
+      const id = document.getElementById('select-quincena').value;
+      if (!id) return;
+      try {
+        const d = await apiFetch(`/quincenas/${id}/dashboard`);
+        const pct = d.total_esperado > 0
+          ? Math.round((d.total_real / d.total_esperado) * 100) : 0;
+
+        document.getElementById('kpi-grid').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Total esperado</div>
+            <div class="kpi-valor">${formatCOP(d.total_esperado || 0)}</div>
+            <div class="kpi-desc">Suma de todas las cuotas</div>
+          </div>
+          <div class="kpi-card kpi-verde">
+            <div class="kpi-label">Total recibido</div>
+            <div class="kpi-valor">${formatCOP(d.total_real || 0)}</div>
+            <div class="kpi-desc">${pct}% del total esperado</div>
+          </div>
+          <div class="kpi-card kpi-rojo">
+            <div class="kpi-label">Diferencia pendiente</div>
+            <div class="kpi-valor">${formatCOP(d.diferencia || 0)}</div>
+            <div class="kpi-desc">Aún por cobrar</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total cuotas</div>
+            <div class="kpi-valor">${d.total_cuotas || 0}</div>
+            <div class="kpi-desc">En esta quincena</div>
+          </div>
+        `;
+
+        document.getElementById('banderas-desglose').innerHTML = `
+          <div class="desglose-item">
+            <span class="badge badge-pago">Pago</span>
+            <span class="desglose-num">${d.cuotas_pagadas || 0}</span>
+          </div>
+          <div class="desglose-item">
+            <span class="badge badge-abono">Abono</span>
+            <span class="desglose-num">${d.cuotas_abono || 0}</span>
+          </div>
+          <div class="desglose-item">
+            <span class="badge badge-no-pago">No pagó</span>
+            <span class="desglose-num">${d.cuotas_mora || 0}</span>
+          </div>
+          <div class="desglose-item">
+            <span class="badge badge-pendiente">Pendiente</span>
+            <span class="desglose-num">${d.cuotas_pendientes || 0}</span>
+          </div>
+        `;
+        document.getElementById('card-banderas').style.display = 'block';
+      } catch (e) { mostrarToast('Error al cargar dashboard', 'error'); }
+    }
+
+    async function contarSolicitudes() {
+      try {
+        const lista = await apiFetch('/solicitudes/pendientes');
+        const badge = document.getElementById('badge-solicitudes');
+        if (lista.length > 0) { badge.textContent = lista.length; badge.classList.add('visible'); }
+      } catch (e) {}
+    }
+  </script>
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .kpi-card.placeholder {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px;
+      color: #9CA3AF;
+      font-size: 14px;
+    }
+    .kpi-card.kpi-verde { border-top: 3px solid #059669; }
+    .kpi-card.kpi-rojo  { border-top: 3px solid #DC2626; }
+    .kpi-label { font-size: 11px; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .kpi-valor { font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .kpi-desc  { font-size: 12px; color: #6B7280; }
+    .banderas-desglose { display: flex; gap: 20px; flex-wrap: wrap; }
+    .desglose-item { display: flex; align-items: center; gap: 10px; }
+    .desglose-num  { font-size: 20px; font-weight: 700; color: #111827; }
+  </style>
+</body>
+</html>

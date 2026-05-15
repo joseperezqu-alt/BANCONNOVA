@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tabla Quincenal - BANCNNOVA Admin</title>
+  <link rel="stylesheet" href="../../css/global.css"/>
+  <link rel="stylesheet" href="../../css/panel.css"/>
+  <link rel="stylesheet" href="../../css/tabla-admin.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">B</div>
+      <span class="sidebar-titulo">BANCNNOVA</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link activo" href="tabla.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Tabla quincenal
+      </a>
+      <a class="nav-link" href="solicitudes.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Solicitudes
+        <span class="nav-badge" id="badge-solicitudes">0</span>
+      </a>
+      <a class="nav-link" href="dashboard.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Dashboard
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="avatar-inicial">A</div>
+        <div>
+          <p class="user-nombre" id="sidebar-nombre">Admin</p>
+          <p class="user-rol">Administrador</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <span class="topbar-titulo">Tabla Quincenal</span>
+      <div class="topbar-acciones">
+        <select class="campo-select" id="select-quincena" onchange="cargarTabla()" style="width:220px"></select>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="tabla-wrapper">
+            <table id="tabla-cuotas">
+              <thead>
+                <tr>
+                  <th>Deudor</th>
+                  <th>Cuota</th>
+                  <th>Fecha esperada</th>
+                  <th>Valor esperado</th>
+                  <th>Pagado</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cuotas">
+                <tr><td colspan="7" style="text-align:center;padding:48px;color:#9CA3AF">Selecciona una quincena</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pie de tabla: totales -->
+          <div class="tabla-footer" id="tabla-footer" style="display:none">
+            <div class="total-item">
+              <span class="total-label">Total esperado</span>
+              <span class="total-valor" id="total-esperado">$0</span>
+            </div>
+            <div class="total-divider"></div>
+            <div class="total-item">
+              <span class="total-label">Total real recibido</span>
+              <span class="total-valor color-verde" id="total-real">$0</span>
+            </div>
+            <div class="total-divider"></div>
+            <div class="total-item">
+              <span class="total-label">Diferencia pendiente</span>
+              <span class="total-valor color-rojo" id="total-diferencia">$0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Registrar pago -->
+  <div class="modal-overlay" id="modal-pago">
+    <div class="modal">
+      <h2 class="modal-titulo">Registrar pago</h2>
+      <p class="modal-subtitulo" id="modal-pago-info"></p>
+      <div class="modal-form">
+        <div class="campo-grupo">
+          <label class="campo-label">Monto pagado</label>
+          <input class="campo-input" id="pago-monto" type="number" placeholder="0"/>
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Fecha de pago</label>
+          <input class="campo-input" id="pago-fecha" type="date"/>
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Método de pago</label>
+          <select class="campo-select" id="pago-metodo">
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="TRANSFERENCIA">Transferencia</option>
+            <option value="OTRO">Otro</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Notas (opcional)</label>
+          <input class="campo-input" id="pago-notas" type="text" placeholder="Observaciones..."/>
+        </div>
+        <p class="form-error" id="pago-error"></p>
+      </div>
+      <div class="modal-acciones">
+        <button class="btn btn-secundario" onclick="cerrarModal('modal-pago')">Cancelar</button>
+        <button class="btn btn-exito" onclick="confirmarPago()">Registrar pago</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Comentarios -->
+  <div class="modal-overlay" id="modal-comentarios">
+    <div class="modal">
+      <h2 class="modal-titulo">Comentarios</h2>
+      <p class="modal-subtitulo" id="modal-comentario-info"></p>
+      <div class="comentarios-lista" id="comentarios-lista"></div>
+      <div class="modal-form" style="margin-top:16px">
+        <div class="campo-grupo">
+          <label class="campo-label">Nuevo comentario</label>
+          <textarea class="campo-input" id="comentario-texto" rows="3" placeholder="Escribe un comentario..." style="resize:vertical"></textarea>
+        </div>
+        <p class="form-error" id="comentario-error"></p>
+      </div>
+      <div class="modal-acciones">
+        <button class="btn btn-secundario" onclick="cerrarModal('modal-comentarios')">Cerrar</button>
+        <button class="btn btn-primario" onclick="enviarComentario()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cambiar bandera -->
+  <div class="modal-overlay" id="modal-bandera">
+    <div class="modal">
+      <h2 class="modal-titulo">Cambiar estado</h2>
+      <p class="modal-subtitulo">Selecciona el nuevo estado para esta cuota</p>
+      <div class="banderas-grid" id="banderas-grid"></div>
+      <div class="modal-acciones" style="margin-top:16px">
+        <button class="btn btn-secundario" onclick="cerrarModal('modal-bandera')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../../js/app.js"></script>
+  <script>
+    // ─── Estado global ────────────────────────────────────
+    let cuotaActual = null;
+
+    // ─── Init ─────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (obtenerRol() !== 'admin') return window.location.href = '/index.html';
+
+      const nombre = obtenerNombre();
+      document.getElementById('sidebar-nombre').textContent = nombre;
+      document.getElementById('avatar-inicial').textContent = nombre.charAt(0).toUpperCase();
+      document.getElementById('pago-fecha').valueAsDate = new Date();
+
+      await cargarQuincenas();
+      await contarSolicitudes();
+    });
+
+    // ─── Quincenas ────────────────────────────────────────
+    async function cargarQuincenas() {
+      try {
+        const quincenas = await apiFetch('/quincenas');
+        const sel = document.getElementById('select-quincena');
+        sel.innerHTML = '<option value="">— Seleccionar quincena —</option>';
+        quincenas.forEach(q => {
+          sel.innerHTML += `<option value="${q.id_quincena}">${q.nombre}</option>`;
+        });
+      } catch (e) { mostrarToast('Error al cargar quincenas', 'error'); }
+    }
+
+    // ─── Tabla ────────────────────────────────────────────
+    async function cargarTabla() {
+      const id = document.getElementById('select-quincena').value;
+      if (!id) return;
+
+      try {
+        const { filas, total_esperado, total_real, diferencia } = await apiFetch(`/quincenas/${id}/tabla`);
+        const tbody = document.getElementById('tbody-cuotas');
+
+        if (!filas.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:48px;color:#9CA3AF">No hay cuotas para esta quincena</td></tr>`;
+          document.getElementById('tabla-footer').style.display = 'none';
+          return;
+        }
+
+        tbody.innerHTML = filas.map(f => `
+          <tr>
+            <td><strong>${f.deudor}</strong></td>
+            <td>${f.cuota_numero}</td>
+            <td>${formatFecha(f.fecha_esperada)}</td>
+            <td>${formatCOP(f.valor_esperado)}</td>
+            <td>${formatCOP(f.total_pagado)}</td>
+            <td>${badgeHtml(f.bandera)}</td>
+            <td class="td-right">
+              <div class="acciones-fila">
+                <button class="btn-accion" title="Registrar pago"    onclick="abrirPago(${f.id_cuota}, '${f.deudor}', ${f.valor_esperado}, ${f.total_pagado})">💰</button>
+                <button class="btn-accion" title="Cambiar estado"    onclick="abrirBandera(${f.id_cuota})">🏷️</button>
+                <button class="btn-accion" title="Comentarios"       onclick="abrirComentarios(${f.id_cuota}, '${f.deudor}')">💬</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('total-esperado').textContent  = formatCOP(total_esperado);
+        document.getElementById('total-real').textContent      = formatCOP(total_real);
+        document.getElementById('total-diferencia').textContent = formatCOP(diferencia);
+        document.getElementById('tabla-footer').style.display  = 'flex';
+
+      } catch (e) { mostrarToast('Error al cargar tabla', 'error'); }
+    }
+
+    // ─── Modal Pago ───────────────────────────────────────
+    function abrirPago(id_cuota, deudor, esperado, pagado) {
+      cuotaActual = id_cuota;
+      const pendiente = esperado - pagado;
+      document.getElementById('modal-pago-info').textContent =
+        `${deudor} — Pendiente: ${formatCOP(pendiente)}`;
+      document.getElementById('pago-monto').max   = pendiente;
+      document.getElementById('pago-monto').value = '';
+      document.getElementById('pago-error').textContent = '';
+      abrirModal('modal-pago');
+    }
+
+    async function confirmarPago() {
+      const monto  = document.getElementById('pago-monto').value;
+      const fecha  = document.getElementById('pago-fecha').value;
+      const metodo = document.getElementById('pago-metodo').value;
+      const notas  = document.getElementById('pago-notas').value;
+      const errEl  = document.getElementById('pago-error');
+      errEl.textContent = '';
+
+      if (!monto || monto <= 0) { errEl.textContent = 'Ingresa un monto válido'; return; }
+
+      try {
+        const res = await apiFetch(`/cuotas/${cuotaActual}/pago`, {
+          method: 'POST',
+          body: JSON.stringify({ monto_pagado: parseFloat(monto), fecha_pago: fecha, metodo_pago: metodo, notas })
+        });
+        cerrarModal('modal-pago');
+        mostrarToast(`Pago registrado. Estado: ${BANDERAS[res.bandera]?.texto}`);
+        cargarTabla();
+      } catch (e) { errEl.textContent = e.message; }
+    }
+
+    // ─── Modal Bandera ────────────────────────────────────
+    function abrirBandera(id_cuota) {
+      cuotaActual = id_cuota;
+      const grid = document.getElementById('banderas-grid');
+      grid.innerHTML = Object.entries(BANDERAS).map(([key, val]) =>
+        `<button class="btn-bandera badge ${val.clase}" onclick="seleccionarBandera('${key}')">${val.texto}</button>`
+      ).join('');
+      abrirModal('modal-bandera');
+    }
+
+    async function seleccionarBandera(bandera) {
+      try {
+        await apiFetch(`/cuotas/${cuotaActual}/bandera`, {
+          method: 'PUT',
+          body: JSON.stringify({ bandera })
+        });
+        cerrarModal('modal-bandera');
+        mostrarToast('Estado actualizado');
+        cargarTabla();
+      } catch (e) { mostrarToast(e.message, 'error'); }
+    }
+
+    // ─── Modal Comentarios ────────────────────────────────
+    async function abrirComentarios(id_cuota, deudor) {
+      cuotaActual = id_cuota;
+      document.getElementById('modal-comentario-info').textContent = deudor;
+      document.getElementById('comentario-texto').value = '';
+      document.getElementById('comentario-error').textContent = '';
+      await cargarComentarios();
+      abrirModal('modal-comentarios');
+    }
+
+    async function cargarComentarios() {
+      try {
+        const lista = await apiFetch(`/cuotas/${cuotaActual}/comentarios`);
+        const el = document.getElementById('comentarios-lista');
+        if (!lista.length) {
+          el.innerHTML = '<p style="color:#9CA3AF;font-size:13px;padding:8px 0">Sin comentarios aún.</p>';
+          return;
+        }
+        el.innerHTML = lista.map(c => `
+          <div class="comentario-item">
+            <div class="comentario-meta">${c.admin} · ${formatFecha(c.creado_en)}</div>
+            <p class="comentario-texto">${c.texto}</p>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function enviarComentario() {
+      const texto = document.getElementById('comentario-texto').value.trim();
+      const errEl = document.getElementById('comentario-error');
+      errEl.textContent = '';
+      if (!texto) { errEl.textContent = 'El comentario no puede estar vacío'; return; }
+
+      try {
+        await apiFetch(`/cuotas/${cuotaActual}/comentarios`, {
+          method: 'POST',
+          body: JSON.stringify({ texto })
+        });
+        document.getElementById('comentario-texto').value = '';
+        mostrarToast('Comentario agregado');
+        await cargarComentarios();
+      } catch (e) { errEl.textContent = e.message; }
+    }
+
+    // ─── Badge solicitudes pendientes ─────────────────────
+    async function contarSolicitudes() {
+      try {
+        const lista = await apiFetch('/solicitudes/pendientes');
+        const badge = document.getElementById('badge-solicitudes');
+        if (lista.length > 0) {
+          badge.textContent = lista.length;
+          badge.classList.add('visible');
+        }
+      } catch (e) {}
+    }
+
+    // ─── Helpers modal ────────────────────────────────────
+    function abrirModal(id)  { document.getElementById(id).classList.add('visible'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+    // Cerrar modal al click fuera
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('visible');
+      });
+    });
+  </script>
+</body>
+</html>

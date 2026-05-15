@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solicitar Préstamo - BANCNNOVA</title>
+  <link rel="stylesheet" href="../../css/global.css"/>
+  <link rel="stylesheet" href="../../css/panel.css"/>
+  <link rel="stylesheet" href="../../css/deudor.css"/>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">B</div>
+      <span class="sidebar-titulo">BANCNNOVA</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="mi-prestamo.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Mi préstamo
+      </a>
+      <a class="nav-link activo" href="solicitar.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Solicitar préstamo
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="avatar-inicial">D</div>
+        <div>
+          <p class="user-nombre" id="sidebar-nombre">Deudor</p>
+          <p class="user-rol">Mi cuenta</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <span class="topbar-titulo">Solicitar Préstamo</span>
+    </div>
+
+    <div class="page-body">
+      <div class="card" style="max-width:520px">
+        <div class="card-header">
+          <span class="card-titulo">Nueva solicitud</span>
+        </div>
+        <div class="card-body">
+          <div class="form-solicitud">
+
+            <div class="campo-grupo">
+              <label class="campo-label">Monto a solicitar</label>
+              <input class="campo-input" id="sol-monto" type="number" min="1"
+                     placeholder="Ej: 500000" oninput="actualizarPreview()"/>
+              <span style="font-size:12px;color:#6B7280;margin-top:2px">Ingresa el monto en pesos colombianos</span>
+            </div>
+
+            <div class="campo-grupo">
+              <label class="campo-label">Número de cuotas</label>
+              <div class="cuotas-selector">
+                <button class="btn-cuota" onclick="setCuotas(3)">3</button>
+                <button class="btn-cuota" onclick="setCuotas(6)">6</button>
+                <button class="btn-cuota" onclick="setCuotas(12)">12</button>
+                <button class="btn-cuota" onclick="setCuotas(24)">24</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                <span style="font-size:13px;color:#6B7280">O escribe:</span>
+                <input class="campo-input" id="sol-cuotas" type="number" min="1" max="48"
+                       placeholder="Ej: 18" style="max-width:120px" oninput="actualizarPreview()"/>
+              </div>
+            </div>
+
+            <!-- Preview del cálculo (sin interés, ya que lo define el admin al aprobar) -->
+            <div class="preview-solicitud" id="preview-solicitud" style="display:none">
+              <p class="preview-nota">
+                💡 El valor exacto de cada cuota lo definirá el administrador al aprobar tu solicitud, según el porcentaje de interés aplicable.
+              </p>
+              <div class="preview-row">
+                <span>Monto solicitado</span>
+                <strong id="prev-monto-sol"></strong>
+              </div>
+              <div class="preview-row">
+                <span>Número de cuotas</span>
+                <strong id="prev-cuotas-sol"></strong>
+              </div>
+            </div>
+
+            <p class="form-error" id="sol-error"></p>
+
+            <button class="btn btn-primario btn-full" onclick="enviarSolicitud()">
+              Enviar solicitud
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../../js/app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (obtenerRol() !== 'deudor') return window.location.href = '/index.html';
+      const nombre = obtenerNombre();
+      document.getElementById('sidebar-nombre').textContent = nombre;
+      document.getElementById('avatar-inicial').textContent = nombre.charAt(0).toUpperCase();
+    });
+
+    function setCuotas(n) {
+      document.getElementById('sol-cuotas').value = n;
+      document.querySelectorAll('.btn-cuota').forEach(b => b.classList.remove('activo'));
+      event.target.classList.add('activo');
+      actualizarPreview();
+    }
+
+    function actualizarPreview() {
+      const monto  = parseFloat(document.getElementById('sol-monto').value);
+      const cuotas = parseInt(document.getElementById('sol-cuotas').value);
+      const prev   = document.getElementById('preview-solicitud');
+
+      if (!monto || !cuotas || monto <= 0 || cuotas < 1) {
+        prev.style.display = 'none';
+        return;
+      }
+
+      document.getElementById('prev-monto-sol').textContent  = formatCOP(monto);
+      document.getElementById('prev-cuotas-sol').textContent = `${cuotas} cuotas quincenales`;
+      prev.style.display = 'block';
+    }
+
+    async function enviarSolicitud() {
+      const monto  = document.getElementById('sol-monto').value;
+      const cuotas = document.getElementById('sol-cuotas').value;
+      const errEl  = document.getElementById('sol-error');
+      errEl.textContent = '';
+
+      if (!monto || parseFloat(monto) <= 0) { errEl.textContent = 'Ingresa un monto válido'; return; }
+      if (!cuotas || parseInt(cuotas) < 1)  { errEl.textContent = 'Ingresa el número de cuotas'; return; }
+      if (parseInt(cuotas) > 48)            { errEl.textContent = 'Máximo 48 cuotas'; return; }
+
+      try {
+        await apiFetch('/solicitudes', {
+          method: 'POST',
+          body: JSON.stringify({ monto_solicitado: parseFloat(monto), num_cuotas: parseInt(cuotas) })
+        });
+        mostrarToast('Solicitud enviada. El administrador la revisará pronto.');
+        setTimeout(() => window.location.href = 'mi-prestamo.html', 2000);
+      } catch (e) { errEl.textContent = e.message; }
+    }
+  </script>
+</body>
+</html>

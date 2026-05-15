@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Préstamo - BANCNNOVA</title>
+  <link rel="stylesheet" href="../../css/global.css"/>
+  <link rel="stylesheet" href="../../css/panel.css"/>
+  <link rel="stylesheet" href="../../css/deudor.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR del deudor -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">B</div>
+      <span class="sidebar-titulo">BANCNNOVA</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link activo" href="mi-prestamo.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Mi préstamo
+      </a>
+      <a class="nav-link" href="solicitar.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Solicitar préstamo
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="avatar-inicial">D</div>
+        <div>
+          <p class="user-nombre" id="sidebar-nombre">Deudor</p>
+          <p class="user-rol">Mi cuenta</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <span class="topbar-titulo">Mi Préstamo</span>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Estado: sin préstamo -->
+      <div id="estado-sin-prestamo" style="display:none">
+        <div class="card">
+          <div class="card-body" style="text-align:center;padding:60px 20px">
+            <svg style="width:48px;height:48px;color:#D1D5DB;margin:0 auto 16px;display:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+            </svg>
+            <h3 style="font-size:18px;font-weight:600;color:#111827;margin-bottom:8px">No tienes un préstamo activo</h3>
+            <p style="color:#6B7280;font-size:14px;margin-bottom:24px">Solicita tu primer préstamo y el administrador lo revisará pronto.</p>
+            <a class="btn btn-primario" href="solicitar.html">Solicitar préstamo</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado: solicitud pendiente -->
+      <div id="estado-pendiente" style="display:none">
+        <div class="alerta-pendiente">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          <div>
+            <strong>Solicitud en revisión</strong>
+            <p>Tu solicitud está siendo evaluada por el administrador. Te notificaremos pronto.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Préstamo activo -->
+      <div id="estado-prestamo" style="display:none">
+        <!-- Resumen del préstamo -->
+        <div class="resumen-prestamo" id="resumen-prestamo"></div>
+
+        <!-- Tabla de cuotas -->
+        <div class="card" style="margin-top:20px">
+          <div class="card-header">
+            <span class="card-titulo">Detalle de cuotas</span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="tabla-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cuota</th>
+                    <th>Fecha esperada</th>
+                    <th>Valor</th>
+                    <th>Pagado</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cuotas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../../js/app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (obtenerRol() !== 'deudor') return window.location.href = '/index.html';
+      const nombre = obtenerNombre();
+      document.getElementById('sidebar-nombre').textContent = nombre;
+      document.getElementById('avatar-inicial').textContent = nombre.charAt(0).toUpperCase();
+      await cargarEstado();
+    });
+
+    async function cargarEstado() {
+      try {
+        // Intentar cargar el préstamo activo
+        const cuotas = await apiFetch('/mi-prestamo');
+
+        if (!cuotas.length) {
+          // Sin préstamo: verificar si hay solicitud pendiente
+          const solicitudes = await apiFetch('/solicitudes/mias');
+          const pendiente = solicitudes.find(s => s.estado === 'PENDIENTE');
+          if (pendiente) {
+            document.getElementById('estado-pendiente').style.display = 'block';
+          } else {
+            document.getElementById('estado-sin-prestamo').style.display = 'block';
+          }
+          return;
+        }
+
+        // Hay préstamo activo
+        document.getElementById('estado-prestamo').style.display = 'block';
+        const p = cuotas[0]; // Datos del préstamo (iguales en todas las filas)
+
+        // Resumen
+        document.getElementById('resumen-prestamo').innerHTML = `
+          <div class="resumen-card">
+            <div class="resumen-label">Monto prestado</div>
+            <div class="resumen-valor">${formatCOP(p.monto_prestado)}</div>
+          </div>
+          <div class="resumen-card">
+            <div class="resumen-label">Total a pagar</div>
+            <div class="resumen-valor">${formatCOP(p.monto_total)}</div>
+          </div>
+          <div class="resumen-card">
+            <div class="resumen-label">Valor por cuota</div>
+            <div class="resumen-valor">${formatCOP(p.valor_cuota)}</div>
+          </div>
+          <div class="resumen-card">
+            <div class="resumen-label">Cuotas</div>
+            <div class="resumen-valor">${p.total_cuotas}</div>
+          </div>
+          <div class="resumen-card">
+            <div class="resumen-label">Fecha inicio</div>
+            <div class="resumen-valor" style="font-size:16px">${formatFecha(p.fecha_inicio)}</div>
+          </div>
+          <div class="resumen-card">
+            <div class="resumen-label">Fecha fin estimada</div>
+            <div class="resumen-valor" style="font-size:16px">${formatFecha(p.fecha_fin_esperada)}</div>
+          </div>
+        `;
+
+        // Tabla de cuotas
+        document.getElementById('tbody-cuotas').innerHTML = cuotas.map(c => `
+          <tr>
+            <td>${c.numero_cuota} / ${c.total_cuotas}</td>
+            <td>${formatFecha(c.fecha_esperada)}</td>
+            <td>${formatCOP(c.valor_esperado)}</td>
+            <td>${formatCOP(c.total_pagado)}</td>
+            <td>${badgeHtml(c.bandera)}</td>
+          </tr>
+        `).join('');
+
+      } catch (e) {
+        mostrarToast('Error al cargar tu información', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

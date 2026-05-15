@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solicitudes - BANCNNOVA Admin</title>
+  <link rel="stylesheet" href="../../css/global.css"/>
+  <link rel="stylesheet" href="../../css/panel.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">B</div>
+      <span class="sidebar-titulo">BANCNNOVA</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="tabla.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Tabla quincenal
+      </a>
+      <a class="nav-link activo" href="solicitudes.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Solicitudes
+      </a>
+      <a class="nav-link" href="dashboard.html">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        Dashboard
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="avatar-inicial">A</div>
+        <div>
+          <p class="user-nombre" id="sidebar-nombre">Admin</p>
+          <p class="user-rol">Administrador</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <span class="topbar-titulo">Solicitudes Pendientes</span>
+    </div>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="tabla-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Deudor</th>
+                  <th>Documento</th>
+                  <th>Teléfono</th>
+                  <th>Monto solicitado</th>
+                  <th>Cuotas</th>
+                  <th>Fecha solicitud</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-solicitudes">
+                <tr><td colspan="7" style="text-align:center;padding:48px;color:#9CA3AF">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Aprobar solicitud -->
+  <div class="modal-overlay" id="modal-aprobar">
+    <div class="modal">
+      <h2 class="modal-titulo">Aprobar solicitud</h2>
+      <p class="modal-subtitulo" id="modal-aprobar-info"></p>
+      <div class="modal-form">
+        <div class="campo-grupo">
+          <label class="campo-label">Porcentaje de interés (ej: 0.05 = 5%)</label>
+          <input class="campo-input" id="apr-interes" type="number" step="0.01" min="0" max="1" placeholder="0.05"/>
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Fecha de inicio del préstamo</label>
+          <input class="campo-input" id="apr-fecha" type="date"/>
+        </div>
+        <!-- Preview del cálculo -->
+        <div class="preview-calculo" id="preview-calculo" style="display:none">
+          <div class="preview-item"><span>Monto prestado</span><strong id="prev-monto"></strong></div>
+          <div class="preview-item"><span>Interés total</span><strong id="prev-interes"></strong></div>
+          <div class="preview-item"><span>Total a pagar</span><strong id="prev-total"></strong></div>
+          <div class="preview-item"><span>Valor por cuota</span><strong id="prev-cuota"></strong></div>
+        </div>
+        <p class="form-error" id="apr-error"></p>
+      </div>
+      <div class="modal-acciones">
+        <button class="btn btn-secundario" onclick="cerrarModal('modal-aprobar')">Cancelar</button>
+        <button class="btn btn-exito" onclick="confirmarAprobacion()">Aprobar préstamo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../../js/app.js"></script>
+  <script>
+    let solicitudActual = null;
+    let montoActual = 0;
+    let cuotasActual = 0;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (obtenerRol() !== 'admin') return window.location.href = '/index.html';
+      const nombre = obtenerNombre();
+      document.getElementById('sidebar-nombre').textContent = nombre;
+      document.getElementById('avatar-inicial').textContent = nombre.charAt(0).toUpperCase();
+      document.getElementById('apr-fecha').valueAsDate = new Date();
+      cargarSolicitudes();
+
+      // Preview en tiempo real al cambiar interés
+      document.getElementById('apr-interes').addEventListener('input', actualizarPreview);
+    });
+
+    async function cargarSolicitudes() {
+      try {
+        const lista = await apiFetch('/solicitudes/pendientes');
+        const tbody = document.getElementById('tbody-solicitudes');
+
+        if (!lista.length) {
+          tbody.innerHTML = `
+            <tr><td colspan="7">
+              <div class="estado-vacio">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+                <p>No hay solicitudes pendientes</p>
+              </div>
+            </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = lista.map(s => `
+          <tr>
+            <td>
+              <strong>${s.nombres} ${s.apellidos}</strong><br>
+              <span style="font-size:12px;color:#6B7280">${s.email}</span>
+            </td>
+            <td>${s.tipo_documento} ${s.numero_documento}</td>
+            <td>${s.telefono}</td>
+            <td><strong>${formatCOP(s.monto_solicitado)}</strong></td>
+            <td>${s.num_cuotas} cuotas</td>
+            <td>${formatFecha(s.fecha_solicitud)}</td>
+            <td>
+              <button class="btn btn-exito" style="padding:6px 14px;font-size:13px"
+                onclick="abrirAprobacion(${s.id_solicitud}, '${s.nombres} ${s.apellidos}', ${s.monto_solicitado}, ${s.num_cuotas})">
+                Aprobar
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        mostrarToast('Error al cargar solicitudes', 'error');
+      }
+    }
+
+    function abrirAprobacion(id, nombre, monto, cuotas) {
+      solicitudActual = id;
+      montoActual     = monto;
+      cuotasActual    = cuotas;
+      document.getElementById('modal-aprobar-info').textContent =
+        `${nombre} — ${formatCOP(monto)} en ${cuotas} cuotas`;
+      document.getElementById('apr-error').textContent = '';
+      document.getElementById('preview-calculo').style.display = 'none';
+      document.getElementById('apr-interes').value = '';
+      abrirModal('modal-aprobar');
+    }
+
+    function actualizarPreview() {
+      const interes = parseFloat(document.getElementById('apr-interes').value);
+      if (isNaN(interes) || interes < 0) {
+        document.getElementById('preview-calculo').style.display = 'none';
+        return;
+      }
+      const total     = montoActual * (1 + interes);
+      const porCuota  = total / cuotasActual;
+      const interesTotal = total - montoActual;
+
+      document.getElementById('prev-monto').textContent   = formatCOP(montoActual);
+      document.getElementById('prev-interes').textContent = formatCOP(interesTotal);
+      document.getElementById('prev-total').textContent   = formatCOP(total);
+      document.getElementById('prev-cuota').textContent   = formatCOP(porCuota);
+      document.getElementById('preview-calculo').style.display = 'block';
+    }
+
+    async function confirmarAprobacion() {
+      const interes = document.getElementById('apr-interes').value;
+      const fecha   = document.getElementById('apr-fecha').value;
+      const errEl   = document.getElementById('apr-error');
+      errEl.textContent = '';
+
+      if (interes === '' || interes < 0) { errEl.textContent = 'Ingresa un porcentaje válido (ej: 0.05)'; return; }
+      if (!fecha) { errEl.textContent = 'Selecciona la fecha de inicio'; return; }
+
+      try {
+        const res = await apiFetch(`/solicitudes/${solicitudActual}/aprobar`, {
+          method: 'PUT',
+          body: JSON.stringify({ porcentaje_interes: parseFloat(interes), fecha_inicio: fecha })
+        });
+        cerrarModal('modal-aprobar');
+        mostrarToast(`Préstamo aprobado. Cuota: ${formatCOP(res.valor_cuota)}`);
+        cargarSolicitudes();
+      } catch (e) { errEl.textContent = e.message; }
+    }
+
+    function abrirModal(id)  { document.getElementById(id).classList.add('visible'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('visible');
+      });
+    });
+  </script>
+  <style>
+    .preview-calculo {
+      background: #F0FDF4;
+      border: 1px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preview-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #374151;
+    }
+    .preview-item strong { color: #065F46; font-weight: 600; }
+  </style>
+</body>
+</html>

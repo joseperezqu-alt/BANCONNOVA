@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>BANCNNOVA - Sistema de Gestión de Préstamos</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .notion-card {
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .notion-card:hover {
+            border-color: #D1D5DB;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="bg-white text-[#1F2937] antialiased">
+
+    <header class="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-50">
+        <nav class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <svg class="h-8 w-8 text-[#1F2937]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2"></path>
+                </svg>
+                <span class="font-semibold text-lg tracking-tight uppercase">BANCNNOVA</span>
+            </div>
+
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-500">
+                <a class="hover:text-gray-900 transition-colors" href="#features">Funcionalidades</a>
+                <a class="hover:text-gray-900 transition-colors" href="#about">Acerca de</a>
+                <a class="hover:text-gray-900 transition-colors text-[#1F2937]" href="pages/acceso.html">
+                    Acceso
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pt-32">
+
+        <section class="max-w-5xl mx-auto px-6 text-center mb-32" id="hero">
+            <div class="space-y-6">
+                <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-[#1F2937] leading-tight">
+                    BIENVENIDO AL SISTEMA DE <br /> GESTIÓN DE PRÉSTAMOS
+                </h1>
+
+                <p class="text-xl text-gray-500 max-w-2xl mx-auto font-light">
+                    Panel administrativo para control de deudores y préstamos. Gestiona tu cartera de clientes con
+                    simplicidad y precisión.
+                </p>
+
+                <div class="pt-8">
+                    <a class="inline-flex items-center justify-center px-8 py-4 text-sm font-semibold text-white bg-[#1F2937] rounded-lg hover:bg-black transition-all duration-200"
+                        href="pages/acceso.html">
+                        Comenzar ahora
+                        <svg class="h-4 w-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-linecap="round" stroke-linejoin="round"
+                                stroke-width="2"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-[#F3F4F6] py-24" id="features">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                    <div class="notion-card bg-white p-8 rounded-xl">
+                        <h3 class="text-lg font-semibold mb-2">Control de Deudores</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            Registro detallado de perfiles, historial crediticio y estados de cuenta en tiempo real.
+                        </p>
+                    </div>
+
+                    <div class="notion-card bg-white p-8 rounded-xl">
+                        <h3 class="text-lg font-semibold mb-2">Cálculo de Intereses</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            Automatización de cuotas e intereses para evitar errores manuales en la contabilidad.
+                        </p>
+                    </div>
+
+                    <div class="notion-card bg-white p-8 rounded-xl">
+                        <h3 class="text-lg font-semibold mb-2">Reportes Mensuales</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            Gráficos y reportes de desempeño financiero para una mejor toma de decisiones.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 bg-white" id="about">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <div class="space-y-8">
+                    <h2 class="text-3xl font-bold tracking-tight text-[#1F2937]">Nuestra Historia</h2>
+
+                    <div class="h-1 w-20 bg-[#1F2937] mx-auto"></div>
+
+                    <div class="space-y-6 text-gray-500 text-lg leading-relaxed font-light">
+                        <p>
+                            BANCNNOVA nació de una necesidad clara y urgente: la dificultad que enfrentaban las personas
+                            para
+                            obtener préstamos sin verse atrapadas en papeleo excesivo y burocracia interminable.
+                        </p>
+
+                        <p>
+                            Entendemos que el tiempo es el recurso más valioso de nuestros clientes. Por eso, diseñamos
+                            un
+                            sistema que simplifica los procesos tradicionales, eliminando barreras innecesarias y
+                            permitiendo
+                            una gestión ágil y transparente de las finanzas.
+                        </p>
+
+                        <p>
+                            Nuestra misión es democratizar el acceso al crédito, ofreciendo una plataforma
+                            administrativa
+                            robusta que permite a los gestores operar con la máxima eficiencia, enfocándose en lo que
+                            realmente
+                            importa: ayudar a las personas a alcanzar sus metas financieras.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-gray-100 py-12">
+        <div
+            class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="text-sm text-gray-400">
+                © 2026 BANCNNOVA Gestión de Préstamos. Todos los derechos reservados.
+            </div>
+
+            <div class="flex space-x-6 text-sm text-gray-400">
+                <a class="hover:text-gray-600 transition-colors" href="#">Privacidad</a>
+                <a class="hover:text-gray-600 transition-colors" href="#">Términos</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Acceso Deudor - BANCNNOVA</title>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/login.css"/>
+</head>
+<body>
+  <main class="login-container">
+    <div class="login-card">
+
+      <a class="login-volver" href="acceso.html">← Volver</a>
+
+      <!-- Pestañas: Login / Registro -->
+      <div class="login-tabs">
+        <button class="tab activo" id="tab-login"    onclick="mostrarTab('login')">Iniciar sesión</button>
+        <button class="tab"        id="tab-registro" onclick="mostrarTab('registro')">Crear cuenta</button>
+      </div>
+
+      <!-- ── PANEL LOGIN ── -->
+      <div id="panel-login">
+        <header class="login-header">
+          <h1 class="login-titulo">Bienvenido de nuevo</h1>
+          <p class="login-subtitulo">Ingresa con tu correo y contraseña</p>
+        </header>
+
+        <div class="form-group">
+          <div class="campo-grupo">
+            <label class="campo-label" for="login-email">Correo electrónico</label>
+            <input class="campo-input" id="login-email" type="email" placeholder="tu@correo.com"/>
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label" for="login-pass">Contraseña</label>
+            <input class="campo-input" id="login-pass" type="password" placeholder="••••••••"/>
+          </div>
+          <p class="form-error" id="login-error"></p>
+          <button class="btn btn-primario btn-full" onclick="iniciarSesion()">Iniciar sesión</button>
+        </div>
+      </div>
+
+      <!-- ── PANEL REGISTRO ── -->
+      <div id="panel-registro" style="display:none;">
+        <header class="login-header">
+          <h1 class="login-titulo">Crear cuenta</h1>
+          <p class="login-subtitulo">Ingresa tus datos para solicitar un préstamo</p>
+        </header>
+
+        <div class="form-group">
+          <div class="form-row">
+            <div class="campo-grupo">
+              <label class="campo-label" for="reg-nombres">Nombres</label>
+              <input class="campo-input" id="reg-nombres" type="text" placeholder="Ej: José Manuel"/>
+            </div>
+            <div class="campo-grupo">
+              <label class="campo-label" for="reg-apellidos">Apellidos</label>
+              <input class="campo-input" id="reg-apellidos" type="text" placeholder="Ej: Pérez García"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="campo-grupo">
+              <label class="campo-label" for="reg-tipo-doc">Tipo de documento</label>
+              <select class="campo-select" id="reg-tipo-doc">
+                <option value="">Seleccionar...</option>
+                <option value="CC">Cédula de Ciudadanía (CC)</option>
+                <option value="CE">Cédula de Extranjería (CE)</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label class="campo-label" for="reg-num-doc">Número de documento</label>
+              <input class="campo-input" id="reg-num-doc" type="text" placeholder="Ej: 1234567890"/>
+            </div>
+          </div>
+
+          <div class="campo-grupo">
+            <label class="campo-label" for="reg-telefono">Teléfono</label>
+            <input class="campo-input" id="reg-telefono" type="tel" placeholder="Ej: 3001234567"/>
+          </div>
+
+          <div class="campo-grupo">
+            <label class="campo-label" for="reg-direccion">Dirección residencial</label>
+            <input class="campo-input" id="reg-direccion" type="text" placeholder="Ej: Cra 45 #12-30, Medellín"/>
+          </div>
+
+          <div class="campo-grupo">
+            <label class="campo-label" for="reg-email">Correo de Google</label>
+            <input class="campo-input" id="reg-email" type="email" placeholder="tu@gmail.com"/>
+          </div>
+
+          <div class="campo-grupo">
+            <label class="campo-label" for="reg-pass">Contraseña</label>
+            <input class="campo-input" id="reg-pass" type="password" placeholder="Mínimo 8 caracteres"/>
+          </div>
+
+          <p class="form-error" id="reg-error"></p>
+          <button class="btn btn-primario btn-full" onclick="registrarse()">Crear cuenta</button>
+        </div>
+      </div>
+
+      <footer class="login-footer">
+        <p>© 2026 BANCNNOVA. Todos los derechos reservados.</p>
+      </footer>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="../js/app.js"></script>
+  <script>
+    function mostrarTab(tab) {
+      document.getElementById('panel-login').style.display    = tab === 'login'    ? 'block' : 'none';
+      document.getElementById('panel-registro').style.display = tab === 'registro' ? 'block' : 'none';
+      document.getElementById('tab-login').classList.toggle('activo',    tab === 'login');
+      document.getElementById('tab-registro').classList.toggle('activo', tab === 'registro');
+    }
+
+    async function iniciarSesion() {
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const errEl    = document.getElementById('login-error');
+      errEl.textContent = '';
+
+      try {
+        const data = await apiFetch('/auth/deudor/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        guardarSesion(data.token, data.rol, data.nombre);
+        window.location.href = '/pages/deudor/mi-prestamo.html';
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+
+    async function registrarse() {
+      const body = {
+        nombres:          document.getElementById('reg-nombres').value.trim(),
+        apellidos:        document.getElementById('reg-apellidos').value.trim(),
+        tipo_documento:   document.getElementById('reg-tipo-doc').value,
+        numero_documento: document.getElementById('reg-num-doc').value.trim(),
+        telefono:         document.getElementById('reg-telefono').value.trim(),
+        direccion:        document.getElementById('reg-direccion').value.trim(),
+        email:            document.getElementById('reg-email').value.trim(),
+        password:         document.getElementById('reg-pass').value
+      };
+      const errEl = document.getElementById('reg-error');
+      errEl.textContent = '';
+
+      try {
+        await apiFetch('/auth/deudor/registro', { method: 'POST', body: JSON.stringify(body) });
+        mostrarToast('Cuenta creada. Ahora puedes iniciar sesión.');
+        mostrarTab('login');
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>
