@@ -56,4 +56,8 @@ El proyecto permite crear usuarios, administrar préstamos y realizar consultas 
 
 ---
 
+[BANCNNOVA_Manual_Usuario_Instalacion.docx.pdf](https://github.com/user-attachments/files/27819084/BANCNNOVA_Manual_Usuario_Instalacion.docx.pdf)
+
+---
+
 ⭐️ **¡Contribuye!** Si deseas mejorar el proyecto, abre un Pull Request.
